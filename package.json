@@ -8,7 +8,7 @@
     ],
     "catalog": {
       "zod": "^4.5.4",
-      "typescript": "^6.0.3",
+      "typescript": "^7.0.0",
       "@types/node": "^26.4.1",
       "varlock": "1.18.0",
       "@cloudflare/workers-types": "^5.20260906.1",
