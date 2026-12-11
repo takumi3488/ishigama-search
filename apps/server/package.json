@@ -13,7 +13,7 @@
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
     "@orpc/zod": "catalog:",
-    "hono": "^4.13.7",
+    "hono": "^5.0.0",
     "varlock": "catalog:",
     "zod": "catalog:"
   },
