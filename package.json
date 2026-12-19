@@ -45,9 +45,9 @@
     "@cloudflare/workers-types": "catalog:",
     "@ishigama-search/config": "workspace:*",
     "@types/node": "catalog:",
-    "oxfmt": "0.82.0",
-    "oxlint": "1.97.0",
-    "turbo": "2.11.14",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "turbo": "2.11.16",
     "typescript": "catalog:",
     "varlock": "catalog:"
   },
