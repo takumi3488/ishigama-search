@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { dirname } from "node:path";
 import { parse } from "parse5";
 import {
   normalizeRecipeText,
@@ -174,9 +173,10 @@ export function extractRecipeLinks(html: string): Array<{ id: string; url: strin
     const url = new URL(href, LISTING_URL);
     if (url.origin !== TOSHIBA_ORIGIN) continue;
     const match = /^\/jp\/microwaves\/recipes\/detail\/er_wd7000\/(\d+)\/?$/u.exec(url.pathname);
-    if (!match || seen.has(match[1])) continue;
-    seen.add(match[1]);
-    links.push({ id: match[1], url: `${TOSHIBA_ORIGIN}${RECIPE_PATH}${match[1]}` });
+    const id = match?.[1];
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    links.push({ id, url: `${TOSHIBA_ORIGIN}${RECIPE_PATH}${id}` });
   }
   return links;
 }
@@ -222,7 +222,7 @@ function procedureEntries(document: HtmlNode, id: string): string[] {
   );
   if (steps.length !== 1)
     failParse(id, `expected one ordered procedure list, found ${steps.length}`);
-  for (const step of elementChildren(steps[0]).filter((node) => node.tagName === "li")) {
+  for (const step of elementChildren(steps[0]!).filter((node) => node.tagName === "li")) {
     const content = firstDescendant(step, (node) => hasClass(node, "content"));
     if (!content) failParse(id, "procedure step is missing its content element");
     const text = normalizedVisibleText(content);
@@ -277,7 +277,7 @@ export function parseRecipeDetail(html: string, id: string): Recipe {
   if (!recipeLayout) failParse(id, "could not find .lytRecipe5 recipe summary");
   const layoutItems = elementChildren(recipeLayout).filter((node) => hasClass(node, "item"));
   if (layoutItems.length === 0) failParse(id, "recipe summary has no content item");
-  const description = elementChildren(layoutItems[0])
+  const description = elementChildren(layoutItems[0]!)
     .filter((node) => node.tagName === "p")
     .map(normalizedVisibleText)
     .filter(Boolean)
@@ -515,10 +515,9 @@ async function scrapeRecipes(output: string, limit?: number): Promise<void> {
     console.log(`Crawling all ${discovered.length} recipe details discovered in the full listing`);
   }
   const recipes: Recipe[] = [];
-  for (let index = 0; index < selected.length; index++) {
+  for (const [index, entry] of selected.entries()) {
     if (index > 0)
       await new Promise<void>((resolveDelay) => setTimeout(resolveDelay, SCRAPE_DELAY_MS));
-    const entry = selected[index];
     const html = await fetchToshibaHtml(entry.url);
     const recipe = parseRecipeDetail(html, entry.id);
     if (recipe.source_url !== entry.url)
@@ -740,7 +739,7 @@ function requireMatchingRecipeVersion(
   if (version) return version;
   if (allowMissingMetadata && (item.metadata === null || item.metadata === undefined)) {
     const match = /^er-wd7000-(\d+)-([a-f0-9]{64})\.md$/u.exec(item.key);
-    if (match) return { ...item, recipeId: match[1], version: match[2] };
+    if (match) return { ...item, recipeId: match[1]!, version: match[2]! };
   }
   throw new Error(`Cannot safely use builtin item ${key}: key, ID, or recipe metadata is invalid`);
 }
@@ -757,7 +756,7 @@ function parseOwnedRecipeVersion(item: SearchItem): RecipeVersion | null {
   }
   const summary = recipeSummarySchema.safeParse(metadata);
   if (!summary.success || summary.data.id !== match[1]) return null;
-  return { ...item, recipeId: match[1], version: match[2] };
+  return { ...item, recipeId: match[1]!, version: match[2]! };
 }
 
 async function deletePreviousVersions(
@@ -821,8 +820,7 @@ async function indexRecipes(
     );
   else console.log(`Indexing all ${recipes.length} saved Toshiba recipes`);
 
-  for (let index = 0; index < recipes.length; index++) {
-    const recipe = recipes[index];
+  for (const [index, recipe] of recipes.entries()) {
     const { markdown, metadata } = recipeMarkdown(recipe);
     const { key, version } = recipeVersion(recipe, markdown, metadata);
     const current = await findBuiltinRecipeVersion(config, key);
@@ -948,7 +946,7 @@ async function run(): Promise<void> {
   else await indexRecipes(options.output, options.limit, options.wait);
 }
 
-if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+if (import.meta.main) {
   run().catch((error: unknown) => {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;

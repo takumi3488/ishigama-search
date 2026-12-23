@@ -1,3 +1,3 @@
 {
-  "ignorePatterns": [".claude/**", ".omp/**"]
+  "ignorePatterns": [".claude/**", ".omp/**", "renovate.json5"]
 }

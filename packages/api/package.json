@@ -6,8 +6,7 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "build": "tsc -b",
-    "check-types": "tsc -b"
+    "check-types": "bun check --no-script"
   },
   "dependencies": {
     "@orpc/client": "catalog:",
@@ -17,7 +16,6 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@ishigama-search/config": "workspace:*",
-    "typescript": "catalog:"
+    "@ishigama-search/config": "workspace:*"
   }
 }

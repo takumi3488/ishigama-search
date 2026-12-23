@@ -107,7 +107,7 @@ docker run --rm \
   ishigama-search-scraper:local scrape --output /app/data/recipes.jsonl
 ```
 
-名前付きボリュームを使うと、非rootの`bun`実行ユーザーが`/app/data`へ書き込める。カタログはイメージに含めない。全カタログを上書きしないよう、疎通確認では`scrape --limit 1 --output /app/data/recipes-smoke.jsonl`を使う。
+名前付きボリュームを使うと、非rootの実行ユーザー（uid 1000）が`/app/data`へ書き込める。カタログはイメージに含めない。全カタログを上書きしないよう、疎通確認では`scrape --limit 1 --output /app/data/recipes-smoke.jsonl`を使う。
 
 `setup`と`index`には`CLOUDFLARE_ACCOUNT_ID`と`CLOUDFLARE_API_TOKEN`が必要。`AI_SEARCH_NAMESPACE`と`AI_SEARCH_INSTANCE`はスタックと同じ値にする（既定値は`ishigama-recipes`と`er_wd7000`）。認証情報はイメージのビルド時には渡さず、実行時に渡す。
 
