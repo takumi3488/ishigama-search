@@ -1,4 +1,4 @@
-FROM oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 AS builder
+FROM oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS builder
 WORKDIR /app
 
 COPY package.json bun.lock ./
@@ -7,18 +7,22 @@ COPY apps/web/package.json apps/web/package.json
 COPY packages/api/package.json packages/api/package.json
 COPY packages/config/package.json packages/config/package.json
 COPY packages/infra/package.json packages/infra/package.json
-RUN bun install --frozen-lockfile --ignore-scripts --production --filter=ishigama-search
+# devDependencies are needed too: bun compile type checks the script.
+RUN bun install --frozen-lockfile --ignore-scripts --filter=ishigama-search
 
+COPY tsconfig.json ./
+COPY packages/config/tsconfig.base.json packages/config/tsconfig.base.json
 COPY scripts/recipes.ts scripts/recipes.ts
 COPY packages/api/src/recipes.ts packages/api/src/recipes.ts
-RUN bun build scripts/recipes.ts --target=bun --outfile=/app/recipes.js
+# Compile ahead of time to machine code. Type errors fail the build.
+RUN bun compile --outfile=/app/recipes ./scripts/recipes.ts && mkdir -p /app/data
 
-FROM oven/bun:1.4.5-slim@sha256:b780593f3e10918cbdaec3d5a08d52224b9198069a65eb47812085c2ec007643 AS runtime
+FROM gcr.io/distroless/base-debian13@sha256:f4a335ca209e1d2ee873102c17c389ad0142e3d5b21aee2817e9cc9c01d87d20 AS runtime
 WORKDIR /app
-COPY --from=builder --chown=bun:bun /app/recipes.js ./recipes.js
-USER root
-RUN mkdir -p /app/data && chown bun:bun /app/data
-USER bun
+COPY --from=builder /app/recipes ./recipes
+# Same uid as the "bun" user of oven/bun, so existing volumes stay writable.
+COPY --from=builder --chown=1000:1000 /app/data ./data
+USER 1000:1000
 VOLUME ["/app/data"]
-ENTRYPOINT ["bun", "/app/recipes.js"]
+ENTRYPOINT ["/app/recipes"]
 CMD ["scrape"]

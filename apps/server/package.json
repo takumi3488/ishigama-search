@@ -3,8 +3,8 @@
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
-    "build": "tsc -b ../../packages/api && tsdown",
-    "check-types": "tsc -b ../../packages/api && tsc --noEmit",
+    "build": "bun check --no-script -p ../../packages/api && tsdown",
+    "check-types": "bun check --no-script",
     "compile": "bun build --compile --no-compile-autoload-dotenv --minify --sourcemap --bytecode ./src/index.ts --outfile server",
     "env:generate": "varlock codegen"
   },
@@ -24,7 +24,6 @@
     "@ishigama-search/infra": "workspace:*",
     "@types/node": "catalog:",
     "tsdown": "0.23.10",
-    "typescript": "catalog:",
     "wrangler": "4.173.1"
   }
 }
