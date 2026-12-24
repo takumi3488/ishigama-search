@@ -17,7 +17,9 @@ export async function createContext({ context }: CreateContextOptions): Promise<
         key: context.req.header("cf-connecting-ip") ?? "unknown",
       });
       if (!success) {
-        throw new ORPCError("TOO_MANY_REQUESTS", { message: "Too many searches. Try again later." });
+        throw new ORPCError("TOO_MANY_REQUESTS", {
+          message: "Too many searches. Try again later.",
+        });
       }
 
       let response: unknown;
