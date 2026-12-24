@@ -10,13 +10,16 @@ export type CreateContextOptions = {
 };
 
 export async function createContext({ context }: CreateContextOptions): Promise<ApiContext> {
-  const { AI_SEARCH, AI_SEARCH_INSTANCE, SEARCH_LIMIT } = context.env;
+  const { AI_SEARCH, AI_SEARCH_INSTANCE, SEARCH_LIMITER } = context.env;
+  const { SEARCH_LIMIT_PER_MINUTE, SEARCH_LIMIT_PER_DAY } = context.env;
   return {
     searchRecipes: async (input) => {
-      const { success } = await SEARCH_LIMIT.limit({
-        key: context.req.header("cf-connecting-ip") ?? "unknown",
-      });
-      if (!success) {
+      // 全体の上限があるので、数える場所は 1 つにする
+      const allowed = await SEARCH_LIMITER.getByName("global").take(
+        context.req.header("cf-connecting-ip") ?? "unknown",
+        { perMinute: SEARCH_LIMIT_PER_MINUTE, perDay: SEARCH_LIMIT_PER_DAY },
+      );
+      if (!allowed) {
         throw new ORPCError("TOO_MANY_REQUESTS", {
           message: "Too many searches. Try again later.",
         });

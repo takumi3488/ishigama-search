@@ -73,4 +73,6 @@ app.get("/", (c) => {
   return c.text("OK");
 });
 
+export { SearchLimiter } from "./search-limiter";
+
 export default app;

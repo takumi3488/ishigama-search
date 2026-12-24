@@ -1,3 +1,4 @@
+import type { SearchLimiter } from "../../apps/server/src/search-limiter";
 import * as Alchemy from "alchemy";
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as RemovalPolicy from "alchemy/RemovalPolicy";
@@ -19,11 +20,12 @@ export const server = Cloudflare.Worker("server", {
     AI_SEARCH: recipeSearchNamespace,
     AI_SEARCH_INSTANCE: Config.String("AI_SEARCH_INSTANCE"),
     CORS_ORIGIN: Config.String("CORS_ORIGIN"),
-    // 検索は Workers AI / AI Search の費用がかかるので、送信元 IP ごとに回数を限る
-    SEARCH_LIMIT: Cloudflare.RateLimit("SEARCH_LIMIT", {
-      namespaceId: 1001,
-      simple: { limit: 20, period: 60 },
+    // 検索は Workers AI / AI Search の費用がかかるので、送信元 IP ごと（1 分）と全体（1 日）の回数を限る
+    SEARCH_LIMITER: Cloudflare.DurableObject<SearchLimiter>("SEARCH_LIMITER", {
+      className: "SearchLimiter",
     }),
+    SEARCH_LIMIT_PER_MINUTE: Config.Number("SEARCH_LIMIT_PER_MINUTE").pipe(Config.withDefault(20)),
+    SEARCH_LIMIT_PER_DAY: Config.Number("SEARCH_LIMIT_PER_DAY").pipe(Config.withDefault(500)),
   },
   dev: {
     port: 3000,
