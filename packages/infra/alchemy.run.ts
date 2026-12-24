@@ -27,6 +27,14 @@ export const server = Cloudflare.Worker("server", {
     SEARCH_LIMIT_PER_MINUTE: Config.Number("SEARCH_LIMIT_PER_MINUTE").pipe(Config.withDefault(20)),
     SEARCH_LIMIT_PER_DAY: Config.Number("SEARCH_LIMIT_PER_DAY").pipe(Config.withDefault(500)),
   },
+  // Export Workers Logs/Traces to the self-hosted OTLP gateway. Query strings are
+  // never recorded; the destinations already exist in the account.
+  observability: {
+    enabled: true,
+    redactQueryString: true,
+    logs: { enabled: true, invocationLogs: true, destinations: ["otel-gateway-logs"] },
+    traces: { enabled: true, destinations: ["otel-gateway-traces"] },
+  },
   dev: {
     port: 3000,
   },
