@@ -10,9 +10,18 @@ export type CreateContextOptions = {
 };
 
 export async function createContext({ context }: CreateContextOptions): Promise<ApiContext> {
-  const { AI_SEARCH, AI_SEARCH_INSTANCE } = context.env;
+  const { AI_SEARCH, AI_SEARCH_INSTANCE, SEARCH_LIMIT } = context.env;
   return {
     searchRecipes: async (input) => {
+      const { success } = await SEARCH_LIMIT.limit({
+        key: context.req.header("cf-connecting-ip") ?? "unknown",
+      });
+      if (!success) {
+        throw new ORPCError("TOO_MANY_REQUESTS", {
+          message: "Too many searches. Try again later.",
+        });
+      }
+
       let response: unknown;
       try {
         response = await AI_SEARCH.get(AI_SEARCH_INSTANCE).search({

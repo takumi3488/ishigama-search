@@ -19,6 +19,11 @@ export const server = Cloudflare.Worker("server", {
     AI_SEARCH: recipeSearchNamespace,
     AI_SEARCH_INSTANCE: Config.String("AI_SEARCH_INSTANCE"),
     CORS_ORIGIN: Config.String("CORS_ORIGIN"),
+    // 検索は Workers AI / AI Search の費用がかかるので、送信元 IP ごとに回数を限る
+    SEARCH_LIMIT: Cloudflare.RateLimit("SEARCH_LIMIT", {
+      namespaceId: 1001,
+      simple: { limit: 20, period: 60 },
+    }),
   },
   dev: {
     port: 3000,
