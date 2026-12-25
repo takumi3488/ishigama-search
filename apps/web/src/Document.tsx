@@ -12,6 +12,11 @@ export default function Document(props: ParentProps) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#fff7ed" />
         <HydrationScript />
+        <script
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "a76d38a7b5df47a9af261ea78778c056"}'
+        />
       </head>
       <body>{props.children}</body>
     </html>
