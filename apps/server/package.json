@@ -23,7 +23,7 @@
     "@ishigama-search/config": "workspace:*",
     "@ishigama-search/infra": "workspace:*",
     "@types/node": "catalog:",
-    "tsdown": "0.23.10",
-    "wrangler": "4.173.1"
+    "tsdown": "0.23.12",
+    "wrangler": "4.177.0"
   }
 }
